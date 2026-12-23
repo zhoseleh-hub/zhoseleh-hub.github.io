@@ -1,0 +1,74 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>چه باید کرد؟</title><style>body{margin:0;font-family:Tahoma,sans-serif;background:linear-gradient(160deg,#3b2384,#ad1457);min-height:100vh;color:#fff;text-align:center;line-height:1.9}#g{max-width:520px;margin:auto;padding:16px}.big{font-size:4rem}button{display:block;width:100%;margin:10px 0;padding:14px;border:0;border-radius:16px;font:bold 1.05rem Tahoma;background:#fff;color:#17244a;cursor:pointer}.go{background:#ffd54a}.yes{background:#7be08a}.no{background:#ff9d9d}.time{height:12px;background:#ffffff40;border-radius:9px;overflow:hidden}.time i{display:block;height:100%;width:100%;background:#ffd54a}.msg{font-size:1.3rem;font-weight:bold}input,select{box-sizing:border-box;width:100%;margin:5px 0;padding:10px;border:0;border-radius:12px;font:1rem Tahoma}table{width:100%;background:#ffffff22;border-radius:12px;padding:8px}.fx{position:fixed;left:0;right:0;top:35%;font-size:3.5rem;pointer-events:none}.fx span{display:inline-block;opacity:0;animation:1.6s forwards}.fx .up{animation-name:up}.fx .sad{animation-name:sad}@keyframes up{0%{opacity:1;transform:translateY(60px) scale(.5)}70%{opacity:1}100%{opacity:0;transform:translateY(-140px) scale(1.3)}}@keyframes sad{0%{opacity:0;transform:translateY(-60px)}25%,75%{opacity:1}100%{opacity:0;transform:translateY(80px)}}html body{padding:34px 0}body::before,body::after{content:"© Made by Z&A";position:fixed;left:0;right:0;z-index:5;background:#17244a;color:#fff;font:13px/28px Tahoma;text-align:center;direction:ltr;pointer-events:none}body::before{top:0}body::after{bottom:0}.wm{position:fixed;inset:0;z-index:4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22180%22%3E%3Ctext%20x%3D%22130%22%20y%3D%2290%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate%28-28%20130%2090%29%22%20font-family%3D%22Tahoma%22%20font-size%3D%2216%22%20fill%3D%22%23888888%22%20fill-opacity%3D%220.25%22%3EMade%20by%20Z%26amp%3BA%3C/text%3E%3C/svg%3E")}
+</style><div class="wm"></div><div id="g"></div><script>// موتور مسابقه: داخل هر اپ کپی می‌شود
+function game(G){
+  const root=document.getElementById('g');let timer,audio,P,Q,k,per;
+  const el=(t,x,c,p=root)=>{const e=document.createElement(t);e.textContent=x;e.className=c;p.append(e);return e};
+  const fa=n=>n.toLocaleString('fa');
+  const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+  // صداها و ایموجی‌ها: کف زدن برای درست، افسوس برای نادرست
+  function sound(ok){try{
+    audio=audio||new AudioContext();audio.resume();const t=audio.currentTime;
+    const note=(f,at,len,type,to)=>{const o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(to)o.frequency.linearRampToValueAtTime(to,t+at+len);v.gain.setValueAtTime(.12,t+at);v.gain.exponentialRampToValueAtTime(.001,t+at+len);o.connect(v);v.connect(audio.destination);o.start(t+at);o.stop(t+at+len)};
+    if(ok){
+      [523,659,784,1047].forEach((f,n)=>note(f,n*.1,.3,'triangle'));
+      const buf=audio.createBuffer(1,audio.sampleRate*.04,audio.sampleRate),d=buf.getChannelData(0);
+      for(let n=0;n<d.length;n++)d[n]=(Math.random()*2-1)*Math.pow(1-n/d.length,3);
+      for(let n=0;n<70;n++){const c=audio.createBufferSource(),v=audio.createGain();c.buffer=buf;v.gain.value=.08+Math.random()*.2;c.connect(v);v.connect(audio.destination);c.start(t+Math.random()*1.5)}
+    }else{note(392,0,.4,'sawtooth',330);note(311,.4,.9,'sawtooth',200)}
+  }catch(e){}}
+  function show(ok){
+    const box=el('div','','fx',document.body);
+    (ok?['👏','🎉','🥳','👏','🌟']:['😢','😔','💧']).forEach((x,n)=>{const e=el('span',x,ok?'up':'sad',box);e.style.animationDelay=n*.12+'s'});
+    setTimeout(()=>box.remove(),2200);
+  }
+  function setup(){
+    root.textContent='';el('div','🏆','big');el('h1',G.title,'');
+    el('p',fa(G.q.length)+' پرسش در بانک. بازیکنان به‌نوبت جواب می‌دهند.','');
+    const pick=(label,list,def)=>{el('label',label,'');const x=el('select','','');list.forEach(n=>{const o=el('option',fa(n),'',x);o.value=n});x.value=def;return x};
+    const count=pick('تعداد بازیکنان',[2,3,4,5,6,7,8,9,10,11,12,13,14],2);
+    const names=el('div','','');
+    function fields(){const old=[...names.children].map(x=>x.value);names.textContent='';for(let n=0;n<count.value;n++){const x=el('input','','',names);x.placeholder='بازیکن '+fa(n+1);x.maxLength=15;x.value=old[n]||''}}
+    count.onchange=fields;fields();
+    const each=pick('پرسش برای هر نفر',[3,5,10,20],5);
+    el('button','▶ شروع مسابقه','go').onclick=()=>{
+      P=[...names.children].map((x,n)=>({name:x.value.trim()||'بازیکن '+fa(n+1),score:0,right:0}));
+      per=+each.value;Q=[];while(Q.length<per*P.length)Q.push(...mix(G.q));k=0;turn();
+    };
+  }
+  function table(){
+    const t=el('table','','');
+    [...P].sort((a,b)=>b.score-a.score).forEach(x=>{const r=el('tr','','',t);el('td',x.name,'',r);el('td','✔ '+fa(x.right),'',r);el('td','⭐ '+fa(x.score),'',r)});
+  }
+  function turn(){
+    root.textContent='';el('div','پرسش '+fa(k+1)+' از '+fa(per*P.length),'');
+    el('h1','نوبت '+P[k%P.length].name,'');table();
+    el('button','آماده‌ام','go').onclick=ask;
+  }
+  function ask(){
+    root.textContent='';const q=Q[k],me=P[k%P.length];let left=20,done=false;
+    el('div',me.name+'   ⭐ '+fa(me.score),'');
+    const bar=el('i','','',el('div','','time'));
+    el('h2',q[0],'').dir='auto';
+    const btns=mix([q[1],...q[2]]).map(o=>{const x=el('button',o,'opt');x.dir='auto';x.onclick=()=>end(x,o);return x});
+    const msg=el('p','','msg');
+    timer=setInterval(()=>{left-=.1;bar.style.width=Math.max(0,left*5)+'%';if(left<=0)end(null,null)},100);
+    function end(x,o){
+      if(done)return;done=true;clearInterval(timer);const ok=o===q[1];
+      btns.forEach(y=>{y.disabled=true;if(y.textContent===q[1])y.classList.add('yes')});
+      let got=0;
+      if(ok){got=10+Math.ceil(left);me.right++;me.score+=got;sound(true);show(true)}
+      else{if(x)x.classList.add('no');sound(false);show(false)}
+      msg.textContent=ok?'🎉 آفرین! '+fa(got)+' امتیاز':o===null?'⏰ وقت تمام شد!':'😢 این بار نشد';
+      el('button',k+1<per*P.length?'نوبت بعد':'دیدن برنده','go').onclick=()=>{k++;k<per*P.length?turn():result()};
+    }
+  }
+  function result(){
+    root.textContent='';const top=Math.max(...P.map(x=>x.score)),win=P.filter(x=>x.score===top);
+    el('div','🏆','big');
+    el('h1',top===0?'این بار برنده‌ای نداشتیم':win.length>1?'مساوی: '+win.map(x=>x.name).join(' و '):'برنده: '+win[0].name,'');
+    table();if(top){sound(true);show(true)}
+    el('button','🔁 مسابقهٔ دوباره','go').onclick=setup;
+  }
+  setup();
+}
+game({"title": "چه باید کرد؟", "q": [["کیف پولی در راه مدرسه پیدا کرده‌ای؛ چه باید کرد؟", "به بزرگ‌تر یا مدیر می‌دهم تا صاحبش پیدا شود", ["پولش را برای خودم برمی‌دارم", "همان‌جا رهایش می‌کنم"]], ["دوستت سر امتحان جواب می‌خواهد؛ چه باید کرد؟", "تقلب نمی‌دهم و بعد کمکش می‌کنم درس بخواند", ["جواب را یواشکی می‌رسانم", "او را جلوی همه مسخره می‌کنم"]], ["غریبه‌ای آنلاین عکس تو را می‌خواهد؛ چه باید کرد؟", "نمی‌فرستم و به پدر یا مادر می‌گویم", ["یک عکس کوچک می‌فرستم", "پنهانی با او دوست می‌شوم"]], ["ظرف محبوب مادرت را شکسته‌ای؛ چه باید کرد؟", "راستش را می‌گویم و عذر می‌خواهم", ["تکه‌ها را پنهان می‌کنم", "گردن دیگری می‌اندازم"]], ["هم‌کلاسی تازه‌ای تنها نشسته؛ چه باید کرد؟", "سلام می‌کنم و دعوتش می‌کنم", ["نادیده‌اش می‌گیرم", "درباره‌اش پچ‌پچ می‌کنم"]], ["خیلی عصبانی شده‌ای؛ چه باید کرد؟", "چند نفس عمیق می‌کشم و بعد حرف می‌زنم", ["داد می‌زنم", "وسیله‌ها را پرت می‌کنم"]], ["کسی در گروه، دوستت را مسخره می‌کند؛ چه باید کرد؟", "از دوستم حمایت می‌کنم و به بزرگ‌تر می‌گویم", ["می‌خندم", "پیام را برای دیگران می‌فرستم"]], ["نمرهٔ کم گرفته‌ای؛ چه باید کرد؟", "اشتباه‌ها را مرور می‌کنم و کمک می‌خواهم", ["برگه را پنهان می‌کنم", "دیگر درس نمی‌خوانم"]], ["بوی گاز در خانه می‌آید و تنهایی؛ چه باید کرد؟", "کبریت و کلید برق را دست نمی‌زنم، بیرون می‌روم و زنگ می‌زنم", ["کبریت می‌زنم تا ببینم از کجاست", "می‌خوابم تا بو برود"]], ["داداش کوچولو گریه می‌کند؛ چه باید کرد؟", "آرام کنارش می‌مانم و بزرگ‌تر را صدا می‌کنم", ["محکم تکانش می‌دهم", "صدای تلویزیون را بلند می‌کنم"]], ["به کسی قول داده‌ای و کار دیگری پیش آمده؛ چه باید کرد؟", "خبر می‌دهم و وقت تازه می‌گذارم", ["بی‌خبر نمی‌روم", "بهانهٔ دروغ می‌آورم"]], ["فروشنده پول اضافه برگردانده؛ چه باید کرد؟", "پول اضافه را پس می‌دهم", ["خوشحال می‌روم", "فقط نصفش را پس می‌دهم"]], ["راز ناراحت‌کننده‌ای داری که آزارت می‌دهد؛ چه باید کرد؟", "به بزرگ‌تری که به او اعتماد دارم می‌گویم", ["تنها تحملش می‌کنم", "از غریبه‌ای در اینترنت کمک می‌خواهم"]], ["سالمندی بار سنگین دارد و با مادرت هستی؛ چه باید کرد؟", "با اجازهٔ مادرم کمکش می‌کنم", ["راهم را می‌روم", "به سختی‌اش می‌خندم"]], ["خبر عجیبی به دستت رسیده؛ چه باید کرد؟", "پیش از فرستادن درستی‌اش را می‌پرسم", ["فوری برای همه می‌فرستم", "چیزی به آن اضافه می‌کنم"]], ["با دوستت قهر کرده‌ای؛ چه باید کرد؟", "آرام حرف می‌زنم و حرفش را هم می‌شنوم", ["از او بدگویی می‌کنم", "وسیله‌اش را خراب می‌کنم"]], ["دیروقت است و هنوز گوشی دستت است؛ چه باید کرد؟", "کنارش می‌گذارم و می‌خوابم", ["زیر پتو ادامه می‌دهم", "تا صبح بیدار می‌مانم"]], ["زباله داری و سطلی نزدیک نیست؛ چه باید کرد؟", "نگهش می‌دارم تا به سطل برسم", ["کنار خیابان می‌اندازم", "در باغچه پنهانش می‌کنم"]], ["مادرت خسته از کار برگشته؛ چه باید کرد؟", "کمک می‌کنم و لیوانی آب می‌آورم", ["زود چیزی از او می‌خواهم", "سرگرم گوشی می‌مانم"]], ["کسی از تو کمک درسی می‌خواهد که خوب بلدی؛ چه باید کرد؟", "با حوصله توضیح می‌دهم", ["می‌گویم به من ربطی ندارد", "تکلیفش را خودم می‌نویسم"]]]})</script>
