@@ -51,7 +51,7 @@ function game(G){
     el('h2',q[0],'').dir='auto';
     const btns=mix([q[1],...q[2]]).map(o=>{const x=el('button',o,'opt');x.dir='auto';x.onclick=()=>end(x,o);return x});
     const msg=el('p','','msg');
-    timer=setInterval(()=>{left-=.1;bar.style.width=Math.max(0,left*5)+'%';if(left<=0)end(null,null)},100);
+    const num=el('div',fa(20),'num');num.style.cssText='font-size:3.5rem;font-weight:bold;color:#ffd54a;line-height:1.4';bar.parentNode.after(num);timer=setInterval(()=>{left-=.1;bar.style.width=Math.max(0,left*5)+'%';num.textContent=fa(Math.max(0,Math.ceil(left-.001)));if(left<=5)num.style.color='#ff6b6b';if(left<=0)end(null,null)},100);
     function end(x,o){
       if(done)return;done=true;clearInterval(timer);const ok=o===q[1];
       btns.forEach(y=>{y.disabled=true;if(y.textContent===q[1])y.classList.add('yes')});
