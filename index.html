@@ -387,3 +387,10 @@ if(CODE){
 }
 </script>
 </html>
+
+<script id="apk-buttons">
+(()=>{const add=(a,file)=>{const l=document.createElement('a');l.href='apk/'+file.replace('.html','.apk');l.textContent='⬇ دانلود اپ';l.style.margin='4px';a.after(l)};
+const run=()=>{document.querySelectorAll('#list article:not([data-apk])').forEach(c=>{const z=QUIZZES.find(q=>q[1]===c.querySelector('h2').textContent);if(!z)return;c.dataset.apk=1;const a=c.querySelector('a');add(a,z[0]);a.remove()})};
+new MutationObserver(run).observe(document.getElementById('list'),{childList:true});run();
+document.querySelectorAll('#mine a').forEach(a=>add(a,a.getAttribute('href')))})();
+</script>
